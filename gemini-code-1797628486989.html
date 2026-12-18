@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gitarren-Studio</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #334155;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --string: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 768px) {
+      .grid {
+        grid-template-columns: 1.3fr 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 14px;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chord-buttons {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .chord-btn {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 6px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chord-btn:hover {
+      background: var(--card-hover);
+      border-color: var(--accent);
+    }
+
+    .chord-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    .diagram-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .chord-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .chord-sub {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      margin-top: 14px;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+    }
+
+    /* Metronom */
+    .metronome-display {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      background: var(--bg);
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .bpm-value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .pulse-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--border);
+      transition: transform 0.08s ease, background 0.08s ease;
+    }
+
+    .pulse-dot.beat {
+      background: var(--accent);
+      transform: scale(1.3);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+
+    .controls-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    /* Trainer */
+    .trainer-box {
+      margin-top: 20px;
+      text-align: center;
+      background: var(--bg);
+      padding: 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .trainer-next {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 28px;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🎸 Gitarren-Studio</h1>
+      <p>Akkorde lernen, anhören & im Takt üben – direkt im Browser</p>
+    </header>
+
+    <div class="grid">
+      <!-- Linke Spalte: Akkorde & Griffdiagramm -->
+      <section class="card">
+        <h2>Akkord-Bibliothek</h2>
+        <div class="chord-buttons" id="chordButtons"></div>
+
+        <div class="diagram-area">
+          <div class="chord-title" id="chordTitle">C-Dur</div>
+          <div class="chord-sub" id="chordSub">Standardstimmung (E A D G B e)</div>
+          <svg id="fretboard" width="220" height="230" viewBox="0 0 220 230" aria-label="Griffdiagramm"></svg>
+          <button class="btn-primary" id="playChordBtn">🔊 Akkord anschlagen</button>
+        </div>
+      </section>
+
+      <!-- Rechte Spalte: Metronom & Wechsel-Trainer -->
+      <section class="card">
+        <h2>Metronom</h2>
+        <div class="metronome-display">
+          <div>
+            <span class="bpm-value" id="bpmValue">80</span>
+            <span style="color: var(--muted); font-size: 0.9rem;"> BPM</span>
+          </div>
+          <div class="pulse-dot" id="pulseDot"></div>
+        </div>
+        <input type="range" id="bpmSlider" min="40" max="180" value="80" />
+        <div class="controls-row">
+          <button class="btn-primary" style="margin-top:0; flex:1;" id="metroToggleBtn">Start</button>
+        </div>
+
+        <div class="trainer-box">
+          <h2 style="justify-content:center; margin-bottom:8px;">Akkordwechsel-Trainer</h2>
+          <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 12px;">
+            Zeigt dir zufällige Akkorde aus der Liste zum schnellen Umgreifen.
+          </p>
+          <button class="btn-secondary" id="randomChordBtn">🎲 Zufälliger Akkord</button>
+          <div class="trainer-next" id="trainerStatus">Tipp: Starte das Metronom und wechsle alle 4 Schläge.</div>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      Läuft lokal & auf GitHub Pages · Kein Backend erforderlich
+    </footer>
+  </div>
+
+  <script>
+    // Standardstimmung Frequenzen der Leersaiten (E2, A2, D3, G3, B3, E4)
+    const OPEN_STRINGS = [82.41, 110.0, 146.83, 196.0, 246.94, 329.63];
+
+    // Akkord-Definitionen: frets (-1 = gedämpft/x, 0 = leer/o, >0 = Bund)
+    const CHORDS = {
+      "C":  { name: "C-Dur",  frets: [-1, 3, 2, 0, 1, 0], fingers: ["", "3", "2", "", "1", ""] },
+      "G":  { name: "G-Dur",  frets: [3, 2, 0, 0, 0, 3],  fingers: ["2", "1", "", "", "", "3"] },
+      "D":  { name: "D-Dur",  frets: [-1, -1, 0, 2, 3, 2],fingers: ["", "", "", "1", "3", "2"] },
+      "A":  { name: "A-Dur",  frets: [-1, 0, 2, 2, 2, 0], fingers: ["", "", "1", "2", "3", ""] },
+      "E":  { name: "E-Dur",  frets: [0, 2, 2, 1, 0, 0],  fingers: ["", "2", "3", "1", "", ""] },
+      "Am": { name: "a-Moll", frets: [-1, 0, 2, 2, 1, 0], fingers: ["", "", "2", "3", "1", ""] },
+      "Em": { name: "e-Moll", frets: [0, 2, 2, 0, 0, 0],  fingers: ["", "2", "3", "", "", ""] },
+      "Dm": { name: "d-Moll", frets: [-1, -1, 0, 2, 3, 1],fingers: ["", "", "", "2", "3", "1"] }
+    };
+
+    let currentChordKey = "C";
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    // Saite mit leichtem Strumming-Versatz synthetisieren
+    function playChord(chordKey) {
+      const ctx = getAudioCtx();
+      const chord = CHORDS[chordKey];
+      const now = ctx.currentTime;
+      let delay = 0;
+
+      chord.frets.forEach((fret, stringIndex) => {
+        if (fret === -1) return; // gedämpfte Saite überspringen
+
+        const freq = OPEN_STRINGS[stringIndex] * Math.pow(2, fret / 12);
+        const startTime = now + delay;
+        delay += 0.032; // natürlicher Abschlag-Verzug
+
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, startTime);
+
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(2200, startTime);
+        filter.frequency.exponentialRampToValueAtTime(400, startTime + 1.4);
+
+        gain.gain.setValueAtTime(0.001, startTime);
+        gain.gain.linearRampToValueAtTime(0.18, startTime + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + 1.6);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(startTime);
+        osc.stop(startTime + 1.7);
+      });
+    }
+
+    // SVG-Griffdiagramm zeichnen
+    function renderFretboard(chordKey) {
+      const chord = CHORDS[chordKey];
+      document.getElementById("chordTitle").textContent = chord.name;
+
+      const svg = document.getElementById("fretboard");
+      const startX = 35;
+      const startY = 45;
+      const stringSpacing = 30;
+      const fretSpacing = 36;
+      const numFrets = 4;
+      const numStrings = 6;
+
+      let html = "";
+
+      // Sattel (dicke obere Linie)
+      html += `<line x1="${startX}" y1="${startY}" x2="${startX + (numStrings - 1) * stringSpacing}" y2="${startY}" stroke="#f8fafc" stroke-width="5" stroke-linecap="round"/>`;
+
+      // Bünde (horizontal)
+      for (let f = 1; f <= numFrets; f++) {
+        const y = startY + f * fretSpacing;
+        html += `<line x1="${startX}" y1="${y}" x2="${startX + (numStrings - 1) * stringSpacing}" y2="${y}" stroke="#475569" stroke-width="2"/>`;
+      }
+
+      // Saiten (vertikal) + Symbole oben (x / o) + Greifpunkte
+      const labels = ["E", "A", "D", "G", "B", "e"];
+      for (let s = 0; s < numStrings; s++) {
+        const x = startX + s * stringSpacing;
+        html += `<line x1="${x}" y1="${startY}" x2="${x}" y2="${startY + numFrets * fretSpacing}" stroke="#cbd5e1" stroke-width="${2.4 - s * 0.25}"/>`;
+        // Saitennamen unten
+        html += `<text x="${x}" y="${startY + numFrets * fretSpacing + 22}" fill="#94a3b8" font-size="13" text-anchor="middle" font-family="sans-serif">${labels[s]}</text>`;
+
+        const fret = chord.frets[s];
+        if (fret === -1) {
+          html += `<text x="${x}" y="${startY - 14}" fill="#ef4444" font-size="16" font-weight="bold" text-anchor="middle">×</text>`;
+        } else if (fret === 0) {
+          html += `<circle cx="${x}" cy="${startY - 19}" r="6" fill="none" stroke="#f8fafc" stroke-width="2"/>`;
+        } else {
+          const cy = startY + (fret - 0.5) * fretSpacing;
+          html += `<circle cx="${x}" cy="${cy}" r="11" fill="#f59e0b"/>`;
+          if (chord.fingers[s]) {
+            html += `<text x="${x}" y="${cy + 4.5}" fill="#0f172a" font-size="12" font-weight="bold" text-anchor="middle">${chord.fingers[s]}</text>`;
+          }
+        }
+      }
+
+      svg.innerHTML = html;
+    }
+
+    function selectChord(key, play = false) {
+      currentChordKey = key;
+      document.querySelectorAll(".chord-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.key === key);
+      });
+      renderFretboard(key);
+      if (play) playChord(key);
+    }
+
+    // Buttons aufbauen
+    const buttonsContainer = document.getElementById("chordButtons");
+    Object.keys(CHORDS).forEach(key => {
+      const btn = document.createElement("button");
+      btn.className = "chord-btn";
+      btn.dataset.key = key;
+      btn.textContent = key;
+      btn.addEventListener("click", () => selectChord(key, true));
+      buttonsContainer.appendChild(btn);
+    });
+
+    document.getElementById("playChordBtn").addEventListener("click", () => {
+      playChord(currentChordKey);
+    });
+
+    document.getElementById("randomChordBtn").addEventListener("click", () => {
+      const keys = Object.keys(CHORDS).filter(k => k !== currentChordKey);
+      const next = keys[Math.floor(Math.random() * keys.length)];
+      selectChord(next, true);
+      document.getElementById("trainerStatus").textContent = `Neuer Akkord: ${CHORDS[next].name}`;
+    });
+
+    // Metronom
+    let isMetronomeRunning = false;
+    let metroTimer = null;
+    let beatCount = 0;
+    const bpmSlider = document.getElementById("bpmSlider");
+    const bpmValue = document.getElementById("bpmValue");
+    const metroToggleBtn = document.getElementById("metroToggleBtn");
+    const pulseDot = document.getElementById("pulseDot");
+
+    function playClick(isAccent) {
+      const ctx = getAudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(isAccent ? 1000 : 660, ctx.currentTime);
+      gain.gain.setValueAtTime(isAccent ? 0.25 : 0.14, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.07);
+    }
+
+    function stepMetronome() {
+      const isAccent = beatCount % 4 === 0;
+      playClick(isAccent);
+      pulseDot.classList.add("beat");
+      setTimeout(() => pulseDot.classList.remove("beat"), 100);
+      beatCount++;
+    }
+
+    function startMetronome() {
+      stopMetronome();
+      const intervalMs = 60000 / Number(bpmSlider.value);
+      beatCount = 0;
+      stepMetronome();
+      metroTimer = setInterval(stepMetronome, intervalMs);
+      isMetronomeRunning = true;
+      metroToggleBtn.textContent = "Stopp";
+    }
+
+    function stopMetronome() {
+      if (metroTimer) clearInterval(metroTimer);
+      metroTimer = null;
+      isMetronomeRunning = false;
+      metroToggleBtn.textContent = "Start";
+    }
+
+    metroToggleBtn.addEventListener("click", () => {
+      if (isMetronomeRunning) stopMetronome();
+      else startMetronome();
+    });
+
+    bpmSlider.addEventListener("input", () => {
+      bpmValue.textContent = bpmSlider.value;
+      if (isMetronomeRunning) startMetronome();
