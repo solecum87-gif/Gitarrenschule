@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gitarren-Studio · Lern-App</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #293548;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --success: #22c55e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 1.85rem;
+      color: var(--accent);
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .progress-box {
+      min-width: 220px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--success);
+      transition: width 0.25s ease;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background: var(--card-hover);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 820px) {
+      .grid-lessons {
+        grid-template-columns: 310px 1fr;
+      }
+      .grid-chords {
+        grid-template-columns: 1.35fr 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+    }
+
+    .lesson-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lesson-item {
+      text-align: left;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lesson-item.active {
+      border-color: var(--accent);
+      background: var(--card-hover);
+    }
+
+    .badge-done {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.16);
+      color: var(--success);
+      white-space: nowrap;
+    }
+
+    .lesson-meta {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+    }
+
+    .lesson-content p {
+      margin-bottom: 12px;
+      color: #e2e8f0;
+    }
+
+    .lesson-content ul {
+      margin: 0 0 16px 20px;
+      color: #cbd5e1;
+    }
+
+    .lesson-content li {
+      margin-bottom: 6px;
+    }
+
+    .callout {
+      background: var(--bg);
+      border-left: 4px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 0.92rem;
+    }
+
+    .chord-buttons {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .chord-btn {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chord-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    .diagram-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 18px;
+      border: 1px solid var(--border);
+    }
+
+    .chord-title {
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .chord-sub {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #052e16;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pattern-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .pattern-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .beats {
+      display: flex;
+      gap: 8px;
+      margin: 12px 0;
+      flex-wrap: wrap;
+    }
+
+    .beat-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      min-width: 44px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .beat-pill span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .metronome-display {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .bpm-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .pulse-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--border);
+    }
+
+    .pulse-dot.beat {
+      background: var(--accent);
+      transform: scale(1.25);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .trainer-box {
+      margin-top: 18px;
+      text-align: center;
+      background: var(--bg);
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 28px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>🎸 Gitarren-Studio</h1>
+        <p>Vollständige Lern-App mit Lektionen, Akkorden, Rhythmen & Metronom</p>
+      </div>
+      <div class="progress-box">
+        <div class="progress-label">
+          <span>Lernfortschritt</span>
+          <strong id="progressText">0 / 5</strong>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="lessons">Lernpfad</button>
+      <button class="tab-btn" data-tab="chords">Akkorde & Trainer</button>
+      <button class="tab-btn" data-tab="rhythms">Strumming & Rhythmus</button>
+    </nav>
+
+    <!-- TAB 1: LERNPFAD -->
+    <section class="tab-panel active" id="tab-lessons">
+      <div class="grid grid-lessons">
+        <div class="card">
+          <h2 style="margin-bottom:12px;">Lektionen</h2>
+          <div class="lesson-list" id="lessonList"></div>
+        </div>
+
+        <div class="card lesson-content" id="lessonDetail"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: AKKORDE & TRAINER -->
+    <section class="tab-panel" id="tab-chords">
+      <div class="grid grid-chords">
+        <div class="card">
+          <h2 style="margin-bottom:12px;">Akkord-Bibliothek</h2>
+          <div class="chord-buttons" id="chordButtons"></div>
+          <div class="diagram-area">
+            <div class="chord-title" id="chordTitle">C-Dur</div>
+            <div class="chord-sub" id="chordSub">Standardstimmung (E A D G B e)</div>
+            <svg id="fretboard" width="220" height="230" viewBox="0 0 220 230" aria-label="Griffdiagramm"></svg>
+            <button class="btn-primary" id="playChordBtn" style="margin-top:14px;">🔊 Akkord anschlagen</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 style="margin-bottom:12px;">Metronom</h2>
+          <div class="metronome-display">
+            <div>
+              <span class="bpm-value" id="bpmValue">80</span>
+              <span style="color:var(--muted);"> BPM</span>
+            </div>
+            <div class="pulse-dot" id="pulseDot"></div>
+          </div>
+          <input type="range" id="bpmSlider" min="40" max="180" value="80" />
+          <button class="btn-primary" id="metroToggleBtn" style="width:100%;">Start</button>
+
+          <div class="trainer-box">
+            <h3 style="margin-bottom:6px;">Akkordwechsel-Trainer</h3>
+            <p style="color:var(--muted); font-size:0.88rem; margin-bottom:10px;">
+              Übe saubere Übergänge ohne Pause im Schlagarm.
+            </p>
+            <button class="btn-secondary" id="randomChordBtn">🎲 Nächster Akkord</button>
+            <p id="trainerStatus" style="color:var(--muted); font-size:0.85rem; margin-top:10px;">
+              Aktiver Fokus: C-Dur
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: RHYTHMUS -->
+    <section class="tab-panel" id="tab-rhythms">
+      <div class="card">
+        <h2 style="margin-bottom:8px;">Strumming-Muster</h2>
+        <p style="color:var(--muted); margin-bottom:16px;">
+          <strong>↓</strong> = Abschlag (Daumen/Plektrum nach unten) · <strong>↑</strong> = Aufschlag (zurück nach oben)
+        </p>
+        <div class="pattern-grid" id="patternGrid"></div>
+      </div>
+    </section>
+
+    <footer>
+      Fortschritt wird lokal im Browser gespeichert · Bereit für GitHub Pages
+    </footer>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "guitar_studio_done_lessons_v1";
+
+    const LESSONS = [
+      {
+        id: "l1",
+        title: "1. Haltung, Stimmung & Anschlag",
+        duration: "8 Min.",
+        summary: "Die Basis für sauberen Ton und entspanntes Spielen ohne Handgelenkschmerz.",
+        points: [
+          "Sitze aufrecht; die Gitarre liegt stabil am rechten (oder bei Klassik am linken) Bein.",
+          "Greife nah am Bundstäbchen, aber nicht direkt darauf – so schnarrt nichts.",
+          "Standardstimmung von tief nach hoch: E2 – A2 – D3 – G3 – B3 – E4."
+        ],
+        tip: "Drücke jede Saite einzeln an und schlage sie an. Klingen alle Töne klar, passt der Druck.",
+        demoChord: "Em"
+      },
+      {
+        id: "l2",
+        title: "2. Erste offene Akkorde (Em, Am, C)",
+        duration: "12 Min.",
+        summary: "Mit nur drei Akkorden lassen sich bereits Dutzende Songs begleiten.",
+        points: [
+          "Starte mit e-Moll (Em) – nur zwei Finger, ideal zum Einwärmen.",
+          "Wechsle auf a-Moll (Am): Gleiche Fingerform eine Saite tiefer plus Zeigefinger.",
+          "Ergänze C-Dur für warme Pop- und Folk-Progressionen."
+        ],
+        tip: "Lass den Zeigefinger beim Wechsel von Am zu C möglichst liegen, um Zeit zu sparen.",
+        demoChord: "Am"
+      },
+      {
+        id: "l3",
+        title: "3. Der Lagerfeuer-Groove (G, C, D, Em)",
+        duration: "15 Min.",
+        summary: "Die wichtigste Akkordfolge der modernen Pop- und Akustikmusik.",
+        points: [
+          "Übe die Schleife G → Em → C → D bei 65–75 BPM.",
+          "Schlage bei D-Dur nur die oberen vier Saiten (D, G, B, e) an.",
+          "Halte den Takt im rechten Arm konstant, auch wenn der Wechsel mal hakt."
+        ],
+        tip: "Lieber einen Takt lang sauber durchschlagen als den Rhythmus für einen perfekten Griff abbrechen.",
+        demoChord: "G"
+      },
+      {
+        id: "l4",
+        title: "4. Rhythmusgefühl & 8tel-Schlag",
+        duration: "12 Min.",
+        summary: "So klingt deine Begleitung lebendig statt steif.",
+        points: [
+          "Zähle laut: 1 und 2 und 3 und 4 und.",
+          "Nutze das Muster ↓ · ↓ ↑ · ↑ ↓ ↑ aus dem Rhythmus-Tab.",
+          "Betone Zählzeit 2 und 4 leicht für einen natürlichen Groove."
+        ],
+        tip: "Starte das Metronom im Akkorde-Tab auf 70 BPM und steigere erst, wenn es locker sitzt.",
+        demoChord: "C"
+      },
+      {
+        id: "l5",
+        title: "5. Powerchords & F-Dur-Einstieg",
+        duration: "15 Min.",
+        summary: "Der Brückenschlag zu Rock-Riffs und ersten Barré-Formen.",
+        points: [
+          "Powerchords (G5, A5) bestehen aus Grundton und Quinte – perfekt für verzerrte oder druckvolle Riffs.",
+          "Dämpfe ungenutzte Saiten sanft mit der Greifhand ab.",
+          "Beim F-Dur-Mini-Barré reicht für den Anfang Zeigefinger über B- und e-Saite."
+        ],
+        tip: "Verschiebe die Powerchord-Form einfach um zwei Bünde nach oben, um den nächsten Ton zu finden.",
+        demoChord: "G5"
+      }
+    ];
+
+    const CHORDS = {
+      "C":   { name: "C-Dur",    frets: [-1, 3, 2, 0, 1, 0], fingers: ["", "3", "2", "", "1", ""] },
+      "G":   { name: "G-Dur",    frets: [3, 2, 0, 0, 0, 3],  fingers: ["2", "1", "", "", "", "3"] },
+      "D":   { name: "D-Dur",    frets: [-1, -1, 0, 2, 3, 2],fingers: ["", "", "", "1", "3", "2"] },
+      "A":   { name: "A-Dur",    frets: [-1, 0, 2, 2, 2, 0], fingers: ["", "", "1", "2", "3", ""] },
+      "E":   { name: "E-Dur",    frets: [0, 2, 2, 1, 0, 0],  fingers: ["", "2", "3", "1", "", ""] },
+      "Am":  { name: "a-Moll",   frets: [-1, 0, 2, 2, 1, 0], fingers: ["", "", "2", "3", "1", ""] },
+      "Em":  { name: "e-Moll",   frets: [0, 2, 2, 0, 0, 0],  fingers: ["", "2", "3", "", "", ""] },
+      "Dm":  { name: "d-Moll",   frets: [-1, -1, 0, 2, 3, 1],fingers: ["", "", "", "2", "3", "1"] },
+      "F":   { name: "F-Dur (Mini)", frets: [-1, -1, 3, 2, 1, 1], fingers: ["", "", "3", "2", "1", "1"] },
+      "G5":  { name: "G5 Power", frets: [3, 5, 5, -1, -1, -1], fingers: ["1", "3", "4", "", "", ""] },
+      "A5":  { name: "A5 Power", frets: [-1, 0, 2, 2, -1, -1], fingers: ["", "", "1", "2", "", ""] }
+    };
+
+    const PATTERNS = [
+      {
+        name: "Lagerfeuer-Groove",
+        desc: "Vielseitig für Pop, Akustik & Singer-Songwriter",
+        steps: [
+          { dir: "↓", beat: "1" },
+          { dir: "·", beat: "und" },
+          { dir: "↓", beat: "2" },
+          { dir: "↑", beat: "und" },
+          { dir: "·", beat: "3" },
+          { dir: "↑", beat: "und" },
+          { dir: "↓", beat: "4" },
+          { dir: "↑", beat: "und" }
+        ]
+      },
+      {
+        name: "8tel-Rock / Drive",
+        desc: "Gleichmäßiger Vorwärtsdrang für Strophen",
+        steps: [
+          { dir: "↓", beat: "1" },
+          { dir: "↑", beat: "und" },
+          { dir: "↓", beat: "2" },
+          { dir: "↑", beat: "und" },
+          { dir: "↓", beat: "3" },
+          { dir: "↑", beat: "und" },
+          { dir: "↓", beat: "4" },
+          { dir: "↑", beat: "und" }
+        ]
+      },
+      {
+        name: "Ruhige Ballade",
+        desc: "Offen und luftig für Refrains",
+        steps: [
+          { dir: "↓", beat: "1" },
+          { dir: "·", beat: "und" },
+          { dir: "↓", beat: "2" },
+          { dir: "·", beat: "und" },
+          { dir: "↓", beat: "3" },
+          { dir: "↑", beat: "und" },
+          { dir: "↓", beat: "4" },
+          { dir: "·", beat: "und" }
+        ]
+      }
+    ];
+
+    const OPEN_STRINGS = [82.41, 110.0, 146.83, 196.0, 246.94, 329.63];
+
+    let doneLessons = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+    let activeLessonId = LESSONS[0].id;
+    let currentChordKey = "C";
+    let audioCtx = null;
+
+    function saveProgress() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...doneLessons]));
+      updateProgressUI();
+    }
+
+    function updateProgressUI() {
+      const total = LESSONS.length;
+      const done = doneLessons.size;
+      document.getElementById("progressText").textContent = `${done} / ${total}`;
+      document.getElementById("progressFill").style.width = `${(done / total) * 100}%`;
+    }
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${tab}`));
+      });
+    });
+
+    function openTab(tabName) {
+      document.querySelector(`.tab-btn[data-tab="${tabName}"]`).click();
+    }
+
+    // Lessons
+    function renderLessons() {
+      const list = document.getElementById("lessonList");
+      list.innerHTML = "";
+
+      LESSONS.forEach(lesson => {
+        const isDone = doneLessons.has(lesson.id);
+        const btn = document.createElement("button");
+        btn.className = `lesson-item ${lesson.id === activeLessonId ? "active" : ""}`;
+        btn.innerHTML = `
+          <div>
+            <div style="font-weight:700; font-size:0.95rem;">${lesson.title}</div>
+            <div style="color:var(--muted); font-size:0.8rem;">${lesson.duration}</div>
+          </div>
+          ${isDone ? `<span class="badge-done">Erledigt</span>` : ""}
+        `;
+        btn.addEventListener("click", () => {
+          activeLessonId = lesson.id;
+          renderLessons();
+          renderLessonDetail();
+        });
+        list.appendChild(btn);
+      });
+    }
+
+    function renderLessonDetail() {
+      const lesson = LESSONS.find(l => l.id === activeLessonId) || LESSONS[0];
+      const isDone = doneLessons.has(lesson.id);
+      const container = document.getElementById("lessonDetail");
+
+      container.innerHTML = `
+        <h2>${lesson.title}</h2>
+        <div class="lesson-meta">Dauer: ${lesson.duration} · Fokus-Akkord: <strong>${CHORDS[lesson.demoChord].name}</strong></div>
+        <p>${lesson.summary}</p>
+        <ul>${lesson.points.map(p => `<li>${p}</li>`).join("")}</ul>
+        <div class="callout"><strong>Praxis-Tipp:</strong> ${lesson.tip}</div>
+        <div class="row-actions">
+          <button class="${isDone ? "btn-secondary" : "btn-success"}" id="toggleDoneBtn">
+            ${isDone ? "✓ Als erledigt markiert" : "Lektion abschließen"}
+          </button>
+          <button class="btn-primary" id="practiceDemoBtn">
+            🎸 ${lesson.demoChord} im Akkorde-Tab öffnen
+          </button>
+        </div>
+      `;
+
+      document.getElementById("toggleDoneBtn").addEventListener("click", () => {
+        if (doneLessons.has(lesson.id)) doneLessons.delete(lesson.id);
+        else doneLessons.add(lesson.id);
+        saveProgress();
+        renderLessons();
+        renderLessonDetail();
+      });
+
+      document.getElementById("practiceDemoBtn").addEventListener("click", () => {
+        selectChord(lesson.demoChord, true);
+        openTab("chords");
+      });
+    }
+
+    // Audio
+    function getAudioCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playChord(chordKey) {
+      const ctx = getAudioCtx();
+      const chord = CHORDS[chordKey];
+      const now = ctx.currentTime;
+      let delay = 0;
+
+      chord.frets.forEach((fret, idx) => {
+        if (fret === -1) return;
+        const freq = OPEN_STRINGS[idx] * Math.pow(2, fret / 12);
+        const t = now + delay;
+        delay += 0.032;
+
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, t);
+
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(2200, t);
+        filter.frequency.exponentialRampToValueAtTime(420, t + 1.35);
+
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.17, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 1.55);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 1.65);
+      });
+    }
+
+    // Fretboard
+    function renderFretboard(chordKey) {
+      const chord = CHORDS[chordKey];
+      document.getElementById("chordTitle").textContent = chord.name;
+      const svg = document.getElementById("fretboard");
+
+      const startX = 35, startY = 45, stringSpacing = 30, fretSpacing = 36;
+      const numFrets = 4, numStrings = 6;
+      let html = `<line x1="${startX}" y1="${startY}" x2="${startX + (numStrings - 1) * stringSpacing}" y2="${startY}" stroke="#f8fafc" stroke-width="5" stroke-linecap="round"/>`;
+
+      for (let f = 1; f <= numFrets; f++) {
+        const y = startY + f * fretSpacing;
+        html += `<line x1="${startX}" y1="${y}" x2="${startX + (numStrings - 1) * stringSpacing}" y2="${y}" stroke="#475569" stroke-width="2"/>`;
+      }
+
+      const labels = ["E", "A", "D", "G", "B", "e"];
+      for (let s = 0; s < numStrings; s++) {
+        const x = startX + s * stringSpacing;
+        html += `<line x1="${x}" y1="${startY}" x2="${x}" y2="${startY + numFrets * fretSpacing}" stroke="#cbd5e1" stroke-width="${2.4 - s * 0.25}"/>`;
+        html += `<text x="${x}" y="${startY + numFrets * fretSpacing + 22}" fill="#94a3b8" font-size="13" text-anchor="middle">${labels[s]}</text>`;
+
+        const fret = chord.frets[s];
+        if (fret === -1) {
+          html += `<text x="${x}" y="${startY - 14}" fill="#ef4444" font-size="16" font-weight="bold" text-anchor="middle">×</text>`;
+        } else if (fret === 0) {
+          html += `<circle cx="${x}" cy="${startY - 19}" r="6" fill="none" stroke="#f8fafc" stroke-width="2"/>`;
+        } else {
+          const cy = startY + (fret - 0.5) * fretSpacing;
+          html += `<circle cx="${x}" cy="${cy}" r="11" fill="#f59e0b"/>`;
+          if (chord.fingers[s]) {
+            html += `<text x="${x}" y="${cy + 4.5}" fill="#0f172a" font-size="12" font-weight="bold" text-anchor="middle">${chord.fingers[s]}</text>`;
+          }
+        }
+      }
+      svg.innerHTML = html;
+    }
+
+    function selectChord(key, play = false) {
+      currentChordKey = key;
+      document.querySelectorAll(".chord-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.key === key);
+      });
+      document.getElementById("trainerStatus").textContent = `Aktiver Fokus: ${CHORDS[key].name}`;
+      renderFretboard(key);
+      if (play) playChord(key);
+    }
+
+    const chordButtonsEl = document.getElementById("chordButtons");
+    Object.keys(CHORDS).forEach(key => {
+      const btn = document.createElement("button");
+      btn.className = "chord-btn";
+      btn.dataset.key = key;
+      btn.textContent = key;
+      btn.addEventListener("click", () => selectChord(key, true));
+      chordButtonsEl.appendChild(btn);
+    });
+
+    document.getElementById("playChordBtn").addEventListener("click", () => playChord(currentChordKey));
+    document.getElementById("randomChordBtn").addEventListener("click", () => {
+      const keys = Object.keys(CHORDS).filter(k => k !== currentChordKey);
+      const next = keys[Math.floor(Math.random() * keys.length)];
+      selectChord(next, true);
+    });
+
+    // Metronom
+    let isMetroRunning = false, metroTimer = null, beatCount = 0;
+    const bpmSlider = document.getElementById("bpmSlider");
+    const bpmValue = document.getElementById("bpmValue");
+    const metroToggleBtn = document.getElementById("metroToggleBtn");
+    const pulseDot = document.getElementById("pulseDot");
+
+    function playClick(isAccent) {
+      const ctx = getAudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(isAccent ? 1000 : 660, ctx.currentTime);
+      gain.gain.setValueAtTime(isAccent ? 0.24 : 0.13, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.07);
+    }
+
+    function stepMetro() {
+      playClick(beatCount % 4 === 0);
+      pulseDot.classList.add("beat");
+      setTimeout(() => pulseDot.classList.remove("beat"), 100);
+      beatCount++;
+    }
+
+    function startMetro() {
+      stopMetro();
+      beatCount = 0;
+      stepMetro();
+      metroTimer = setInterval(stepMetro, 60000 / Number(bpmSlider.value));
+      isMetroRunning = true;
+      metroToggleBtn.textContent = "Stopp";
+    }
+
+    function stopMetro() {
+      if (metroTimer) clearInterval(metroTimer);
+      metroTimer = null;
+      isMetroRunning = false;
+      metroToggleBtn.textContent = "Start";
+    }
+
+    metroToggleBtn.addEventListener("click", () => (isMetroRunning ? stopMetro() : startMetro()));
+    bpmSlider.addEventListener("input", () => {
+      bpmValue.textContent = bpmSlider.value;
+      if (isMetroRunning) startMetro();
+    });
+
+    // Rhythmus-Karten
+    const patternGrid = document.getElementById("patternGrid");
+    PATTERNS.forEach(p => {
+      const div = document.createElement("div");
+      div.className = "pattern-card";
+      div.innerHTML = `
+        <h3>${p.name}</h3>
+        <p style="color:var(--muted); font-size:0.85rem;">${p.desc}</p>
+        <div class="beats">
+          ${p.steps.map(s => `<div class="beat-pill">${s.dir}<span>${s.beat}</span></div>`).join("")}
+        </div>
+        <button class="btn-secondary" style="width:100%;">Akkord dazu anspielen</button>
+      `;
+      div.querySelector("button").addEventListener("click", () => {
+        playChord(currentChordKey);
+      });
+      patternGrid.appendChild(div);
+    });
+
+    // Init
+    updateProgressUI();
+    renderLessons();
+    renderLessonDetail();
+    selectChord("C", false);
+  </script>
+</body>
+</html>
